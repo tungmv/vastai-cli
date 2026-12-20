@@ -20,9 +20,10 @@ import (
 	"time"
 )
 
-const version = "0.1.0"
+// version is overridable at build time: -X main.version=v1.2.3
+var version = "0.1.0"
 
-const usage = `vastai-cli ` + version + ` - agent-friendly Vast.ai API client
+var usage = `vastai-cli ` + version + ` - agent-friendly Vast.ai API client
 
 Usage:
   vastai-cli <command> [flags]

@@ -42,8 +42,8 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: "0"
         run: |
-          out=vastai-cli_${{ github.ref_name }}_${{ matrix.goos }}_${{ matrix.goarch }}
-          go build -trimpath -ldflags "-s -w" -o "$out" .
+          out=vastai-cli_${{ matrix.goos }}_${{ matrix.goarch }}
+          go build -trimpath -ldflags "-s -w -X main.version=${{ github.ref_name }}" -o "$out" .
       - name: upload
         uses: softprops/action-gh-release@v2
         with:

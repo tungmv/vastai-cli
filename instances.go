@@ -614,8 +614,8 @@ func (a *App) pollResult(url string, timeout time.Duration) (string, error) {
 func instLogs(g *globals, args []string) error {
 	fs := flag.NewFlagSet("instances logs", flag.ContinueOnError)
 	g.register(fs)
-	tail := fs.String("tail", "1000", "number of lines from the end")
-	filter := fs.String("filter", "", "grep filter")
+	tail := fs.String("tail", "1000", "max lines printed, taken from the end (applied after --filter)")
+	filter := fs.String("filter", "", "grep filter, applied server-side to the whole log")
 	daemon := fs.Bool("daemon", false, "fetch daemon system logs instead of container logs")
 	printURL := fs.Bool("url", false, "print the result URL instead of the log body")
 	waitFor := fs.Duration("result-timeout", 90*time.Second, "how long to poll for the log file")

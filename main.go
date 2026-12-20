@@ -82,7 +82,9 @@ type globals struct {
 }
 
 func (g *globals) register(fs *flag.FlagSet) {
-	fs.StringVar(&g.apiKey, "api-key", os.Getenv("VAST_API_KEY"), "API key (default $VAST_API_KEY)")
+	// No default here: flag prints defaults, and a default would leak the key
+	// into --help and into every usage error.
+	fs.StringVar(&g.apiKey, "api-key", "", "API key (default $VAST_API_KEY)")
 	fs.StringVar(&g.baseURL, "base-url", defaultBaseURL(), "API base URL")
 	fs.StringVar(&g.format, "o", "json", "output format: json|table")
 	fs.BoolVar(&g.raw, "raw", false, "print the raw response body")
@@ -111,7 +113,10 @@ func newApp(g *globals) (*App, error) {
 	if g.format != "json" && g.format != "table" {
 		return nil, usageErr("bad -o value %q (want json or table)", g.format)
 	}
-	key := g.apiKey
+	key := strings.TrimSpace(g.apiKey)
+	if key == "" {
+		key = strings.TrimSpace(os.Getenv("VAST_API_KEY"))
+	}
 	if key == "" {
 		key = readConfigKey()
 	}

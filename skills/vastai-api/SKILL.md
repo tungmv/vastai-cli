@@ -93,7 +93,8 @@ vastai-cli instances logs 12345678 --tail 200
 `exec` exists (`instances exec <id> <cmd>`) but Vast only allows it on **stopped**
 instances; on a running box use `instances ssh <id>` and run the command there.
 `logs` uploads to S3 and returns a `result_url`; the CLI polls it and prints
-real text.
+real text. `--tail` (1-20000) is the number of lines printed, `--filter` greps
+the whole log server-side first, `--daemon` switches to Vast's system log.
 
 ## 5. Lifecycle
 

@@ -86,7 +86,8 @@ instances destroy <id>          DELETE /api/v0/instances/{id}
 instances wait <id>             poll until running or terminal
 instances ssh <id>              print (or run) the ssh command
 instances exec <id> <cmd...>    PUT /api/v0/instances/command/{id}
-instances logs <id>             PUT /api/v0/instances/request_logs/{id}
+instances logs <id> [--tail N] [--filter S] [--daemon]
+                                PUT /api/v0/instances/request_logs/{id}
 raw <METHOD> <path>             anything else
 auth set|show                   credential management
 ```

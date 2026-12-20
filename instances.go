@@ -614,7 +614,7 @@ func (a *App) pollResult(url string, timeout time.Duration) (string, error) {
 func instLogs(g *globals, args []string) error {
 	fs := flag.NewFlagSet("instances logs", flag.ContinueOnError)
 	g.register(fs)
-	tail := fs.String("tail", "1000", "max lines printed, taken from the end (applied after --filter)")
+	tail := fs.String("tail", "1000", "max lines printed, taken from the end of the (filtered) log")
 	filter := fs.String("filter", "", "grep filter, applied server-side to the whole log")
 	daemon := fs.Bool("daemon", false, "fetch daemon system logs instead of container logs")
 	printURL := fs.Bool("url", false, "print the result URL instead of the log body")
@@ -629,7 +629,17 @@ func instLogs(g *globals, args []string) error {
 	if err != nil {
 		return err
 	}
-	body := map[string]string{"tail": *tail}
+	requestTail := *tail
+	if *filter != "" {
+		// The API greps the whole log but then truncates to `tail`, so a small
+		// tail silently hides matches. Ask for everything and truncate here.
+		requestTail = "20000"
+	}
+	if n, err := strconv.Atoi(requestTail); err != nil || n < 1 || n > 20000 {
+		// Out of range values are rejected with a 400 rather than clamped.
+		return usageErr("--tail must be 1-20000 (the API's ceiling), got %q", requestTail)
+	}
+	body := map[string]string{"tail": requestTail}
 	if *filter != "" {
 		body["filter"] = *filter
 	}
@@ -652,6 +662,24 @@ func instLogs(g *globals, args []string) error {
 	if err != nil {
 		return fmt.Errorf("fetch logs %s: %w", url, err)
 	}
-	fmt.Print(text)
+	fmt.Print(lastLines(text, *tail))
 	return nil
+}
+
+// lastLines keeps the final n lines of text, so --tail means "the last n
+// matching lines" even when --filter ran server-side over the whole log.
+func lastLines(text string, n string) string {
+	count, err := strconv.Atoi(n)
+	if err != nil || count <= 0 {
+		return text
+	}
+	lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
+	if len(lines) > count {
+		lines = lines[len(lines)-count:]
+	}
+	out := strings.Join(lines, "\n")
+	if out == "" {
+		return out
+	}
+	return out + "\n"
 }

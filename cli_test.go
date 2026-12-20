@@ -102,3 +102,22 @@ func TestAPIOffHostRedirectRefused(t *testing.T) {
 		t.Fatalf("expected off-host redirect to be refused, got %v", err)
 	}
 }
+
+func TestLastLines(t *testing.T) {
+	text := "a\nb\nc\nd\n"
+	if got := lastLines(text, "2"); got != "c\nd\n" {
+		t.Errorf("lastLines 2 = %q", got)
+	}
+	if got := lastLines(text, "10"); got != text {
+		t.Errorf("lastLines larger than input = %q", got)
+	}
+	if got := lastLines(text, "0"); got != text {
+		t.Errorf("lastLines 0 should not truncate, got %q", got)
+	}
+	if got := lastLines(text, "nope"); got != text {
+		t.Errorf("lastLines non-numeric should not truncate, got %q", got)
+	}
+	if got := lastLines("", "3"); got != "" {
+		t.Errorf("lastLines empty = %q", got)
+	}
+}
